@@ -1,0 +1,2241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="broadsheet">
+  <title>Los Austrias Mayores: Política Interior y Exterior del Siglo XVI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,500..800;1,400..700&family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,200..900;1,8..60,200..900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces */
+      --background: #f7f3eb;
+      --surface-container-low: #efe8da;
+      --surface-container: #e6ddcc;
+      --surface-container-high: #ddd2be;
+
+      /* Ink */
+      --on-surface: #1a1817;
+      --on-surface-variant: #4d4845;
+
+      /* Rules */
+      --outline: #33302e;
+      --outline-variant: #cdc3b2;
+
+      /* Accents */
+      --primary: #990f3d;
+      --on-primary: #ffffff;
+      --primary-container: #f4dce2;
+      --on-primary-container: #6b0a2a;
+      --secondary: #0d7680;
+      --tertiary: #0f5499;
+      --error: #b3261e;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #990f3d;
+      --data-2: #0d7680;
+      --data-3: #0f5499;
+      --data-4: #9a6312;
+      --data-context: #bfb5a4;
+
+      /* Fonts */
+      --font-headline: 'Bitter', serif;
+      --font-body: 'Source Serif 4', serif;
+      --font-label: 'Source Sans 3', sans-serif;
+
+      /* Shape */
+      --rounded: 0;
+      --rounded-lg: 0;
+      --rounded-full: 0;
+
+      /* Style effects */
+      --rule-masthead: 3px double var(--on-surface);
+      --rule-ink: 1px solid var(--on-surface);
+      --rule-section: 2px solid var(--outline);
+      --rule-column: 1px solid var(--outline-variant);
+
+      /* Shared tokens */
+      --positive: #0d7680;
+      --warning: #9a6312;
+      --focus: #990f3d;
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.35rem, 1.4rem + 3.6vw, 4.1rem);
+      --headline-size: clamp(1.65rem, 1.2rem + 1.8vw, 2.45rem);
+      --subhead-size: clamp(1.2rem, 1.08rem + 0.5vw, 1.45rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      font-optical-sizing: auto;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus visibility */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    h1 {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--display-size);
+      line-height: 1.06;
+      letter-spacing: -0.015em;
+      margin: 0 0 var(--space-md) 0;
+      color: var(--on-surface);
+    }
+    h2 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      line-height: 1.12;
+      letter-spacing: -0.01em;
+      margin: var(--space-xs) 0 var(--space-md) 0;
+      color: var(--on-surface);
+    }
+    h3 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      line-height: 1.18;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+    p {
+      margin: 0 0 var(--space-md) 0;
+      max-width: 66ch;
+    }
+    p:last-child { margin-bottom: 0; }
+
+    .lede {
+      font-family: var(--font-body);
+      font-size: clamp(1.15rem, 1.05rem + 0.45vw, 1.35rem);
+      line-height: 1.48;
+      color: var(--on-surface-variant);
+      max-width: 58ch;
+      margin-bottom: var(--space-lg);
+    }
+
+    .label-voice {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .tag {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--secondary);
+      background: transparent;
+      padding: 0;
+      display: inline-block;
+    }
+
+    .section-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+
+    .pull-quote {
+      font-family: var(--font-headline);
+      font-style: italic;
+      font-weight: 500;
+      font-size: clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem);
+      line-height: 1.38;
+      color: var(--on-surface);
+      border-top: var(--rule-ink);
+      border-bottom: var(--rule-ink);
+      padding: var(--space-md) 0;
+      margin: var(--space-lg) 0;
+      max-width: 56ch;
+    }
+
+    /* Masthead */
+    .masthead-line {
+      border-bottom: var(--rule-masthead);
+      padding-bottom: var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .masthead-meta {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface);
+    }
+    .masthead-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm) var(--space-md);
+      align-items: center;
+    }
+    .masthead-nav a {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      text-decoration: none;
+      padding: var(--space-xs) 0;
+      border-bottom: 1px solid transparent;
+      transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .masthead-nav a:hover,
+    .masthead-nav a.is-current {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .masthead {
+      border-bottom: var(--rule-ink);
+      padding: var(--space-lg) 0 var(--space-md) 0;
+    }
+
+    /* Hairline columns (Broadsheet treatment #3) */
+    .columns {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0;
+      border-top: var(--rule-column);
+      padding-top: var(--space-md);
+    }
+    .columns > * {
+      border-left: var(--rule-column);
+      padding: var(--space-xs) var(--space-lg);
+      background: transparent;
+    }
+    .columns > :first-child {
+      border-left: 0;
+      padding-left: 0;
+    }
+
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: clamp(1.5rem, 1.25rem + 0.9vw, 2rem);
+      font-variant-numeric: lining-nums tabular-nums;
+      line-height: 1.1;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0;
+    }
+    .kpi-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+    .kpi-note {
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      line-height: 1.4;
+      color: var(--on-surface-variant);
+    }
+
+    /* Sections */
+    .section-open {
+      border-top: var(--rule-section);
+      padding-top: var(--space-lg);
+    }
+
+    /* Two-column editorial split */
+    .editorial-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .editorial-split-wide {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    .aside-column {
+      border-left: var(--rule-column);
+      padding-left: var(--space-lg);
+    }
+
+    /* Rare filled panel */
+    .newsprint-panel {
+      background-color: var(--surface-container-low);
+      border-top: var(--rule-section);
+      border-bottom: var(--rule-ink);
+      padding: var(--space-lg);
+    }
+
+    /* Interactive Buttons (Broadsheet square) */
+    .btn {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-radius: var(--rounded);
+      min-height: 44px;
+      padding: 0.6rem var(--space-md);
+      cursor: pointer;
+      border: 1px solid var(--outline);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--on-primary-container);
+      border-color: var(--on-primary-container);
+    }
+    .btn-secondary {
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      border-color: var(--outline);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--surface-container-high);
+    }
+    .btn-secondary.is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Tables (Broadsheet rules) */
+    .broadsheet-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: var(--space-md) 0;
+      font-size: 0.95rem;
+    }
+    .broadsheet-table thead th {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface);
+      text-align: left;
+      padding: var(--space-sm) var(--space-sm) var(--space-sm) 0;
+      border-top: var(--rule-ink);
+      border-bottom: var(--rule-ink);
+    }
+    .broadsheet-table tbody td {
+      padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
+      border-bottom: var(--rule-column);
+      vertical-align: top;
+      line-height: 1.45;
+    }
+    .broadsheet-table tbody tr:last-child td {
+      border-bottom: var(--rule-ink);
+    }
+    .num-cell {
+      text-align: right;
+      font-variant-numeric: lining-nums tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Mind Map Interactive Grid */
+    .mindmap-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-lg);
+      border-top: var(--rule-ink);
+      border-bottom: var(--rule-ink);
+      padding: var(--space-lg) 0;
+      margin: var(--space-md) 0;
+    }
+    .mindmap-nodes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .node-btn {
+      text-align: left;
+      background-color: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-left: 3px solid var(--outline);
+      padding: var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .node-btn:hover {
+      background-color: var(--surface-container-low);
+    }
+    .node-btn.is-selected {
+      background-color: var(--primary-container);
+      border-color: var(--primary);
+      border-left-width: 4px;
+    }
+    .node-btn .node-kicker {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+    .node-btn .node-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.05rem;
+      display: block;
+      line-height: 1.25;
+    }
+    .mindmap-detail {
+      border-left: var(--rule-column);
+      padding-left: var(--space-lg);
+    }
+
+    /* Polisinodial SVG Diagram */
+    .schematic-container {
+      width: 100%;
+      overflow-x: auto;
+      border-top: var(--rule-column);
+      padding-top: var(--space-md);
+    }
+    .polisinodial-columns {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0;
+      border-top: var(--rule-ink);
+      border-bottom: var(--rule-ink);
+      margin-top: var(--space-md);
+    }
+    .polisinodial-col {
+      padding: var(--space-md);
+      border-left: var(--rule-column);
+    }
+    .polisinodial-col:first-child {
+      border-left: 0;
+      padding-left: 0;
+    }
+    .council-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      border-bottom: var(--rule-column);
+      padding: var(--space-sm) var(--space-xs);
+      min-height: 44px;
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-size: 0.96rem;
+      color: var(--on-surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .council-item:hover {
+      background-color: var(--surface-container-low);
+    }
+    .council-item.is-selected {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 600;
+    }
+
+    /* Map Infographic */
+    .map-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.85fr);
+      gap: var(--space-lg);
+      align-items: start;
+      border-top: var(--rule-ink);
+      border-bottom: var(--rule-ink);
+      padding: var(--space-lg) 0;
+    }
+    #map-canvas {
+      width: 100%;
+      min-height: 440px;
+      height: 460px;
+      background-color: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      position: relative;
+    }
+    .map-land {
+      fill: var(--background);
+      stroke: var(--outline-variant);
+      stroke-width: 0.8;
+    }
+    .map-pin {
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out);
+    }
+    .map-pin-carlos {
+      fill: var(--data-1);
+      stroke: var(--background);
+      stroke-width: 1.5;
+    }
+    .map-pin-felipe {
+      fill: var(--data-2);
+      stroke: var(--background);
+      stroke-width: 1.5;
+    }
+    .map-pin-selected {
+      stroke: var(--on-surface);
+      stroke-width: 2.5;
+    }
+    .map-label {
+      font-family: var(--font-label);
+      font-size: 11px;
+      font-weight: 700;
+      fill: var(--on-surface);
+      pointer-events: none;
+    }
+
+    /* Timeline / Guided Video-Style Sequence */
+    .sequence-shell {
+      border-top: var(--rule-ink);
+      border-bottom: var(--rule-ink);
+      padding: var(--space-lg) 0;
+    }
+    .sequence-bar {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 2px;
+      margin: var(--space-md) 0 var(--space-lg) 0;
+    }
+    .seq-step-pip {
+      min-height: 44px;
+      background-color: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 2px;
+      font-variant-numeric: tabular-nums;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .seq-step-pip:hover {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .seq-step-pip.is-active {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .sequence-stage {
+      display: grid;
+      grid-template-columns: minmax(0, 0.35fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .sequence-year {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: clamp(2.5rem, 2rem + 2vw, 3.6rem);
+      line-height: 1;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--primary);
+      margin-bottom: var(--space-xs);
+    }
+
+    /* Foreign Policy 4-Axis Broadsheet Grid */
+    .axes-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0;
+      border-top: var(--rule-ink);
+      border-bottom: var(--rule-ink);
+      margin: var(--space-lg) 0;
+    }
+    .axes-grid.axes-grid-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .axes-grid > article {
+      border-left: var(--rule-column);
+      padding: var(--space-md) var(--space-md);
+    }
+    .axes-grid > article:first-child {
+      border-left: 0;
+      padding-left: 0;
+    }
+
+    /* Quiz (Cuestionario) */
+    .quiz-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .quiz-option {
+      width: 100%;
+      text-align: left;
+      background-color: var(--background);
+      border: 1px solid var(--outline);
+      padding: var(--space-md);
+      margin-bottom: var(--space-sm);
+      min-height: 44px;
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-size: 1rem;
+      line-height: 1.45;
+      color: var(--on-surface);
+      display: flex;
+      gap: var(--space-sm);
+      align-items: flex-start;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .quiz-option:hover:not(:disabled) {
+      background-color: var(--surface-container-low);
+    }
+    .quiz-option.is-correct {
+      background-color: var(--surface-container-low);
+      border-color: var(--positive);
+      border-left: 5px solid var(--positive);
+    }
+    .quiz-option.is-wrong {
+      background-color: var(--primary-container);
+      border-color: var(--error);
+      border-left: 5px solid var(--error);
+    }
+    .quiz-feedback {
+      border-left: 4px solid var(--primary);
+      background-color: var(--surface-container-low);
+      padding: var(--space-md);
+      margin: var(--space-md) 0;
+      font-size: 0.98rem;
+    }
+    .quiz-feedback.is-ok {
+      border-left-color: var(--positive);
+    }
+
+    /* Study Checklist */
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-sm) 0;
+      border-bottom: var(--rule-column);
+      cursor: pointer;
+      min-height: 44px;
+    }
+    .check-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    /* Lists */
+    ul.editorial-list {
+      margin: 0 0 var(--space-md) 0;
+      padding-left: 1.25rem;
+    }
+    ul.editorial-list li {
+      margin-bottom: var(--space-xs);
+    }
+
+    .status-note {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Inline list / legend */
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: center;
+      margin-top: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .legend-swatch {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      margin-right: var(--space-xs);
+      vertical-align: middle;
+    }
+
+    /* Footer */
+    .source-footer {
+      border-top: var(--rule-section);
+      padding-top: var(--space-md);
+      padding-bottom: var(--space-xl);
+      color: var(--on-surface-variant);
+      font-size: 0.9375rem;
+    }
+
+    /* Responsive adaptations */
+    @media (max-width: 960px) {
+      .columns,
+      .axes-grid,
+      .axes-grid.axes-grid-3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .columns > :nth-child(odd),
+      .axes-grid > :nth-child(odd) {
+        border-left: 0;
+        padding-left: 0;
+      }
+      .columns > :nth-child(n+3),
+      .axes-grid > :nth-child(n+3) {
+        border-top: var(--rule-column);
+        padding-top: var(--space-md);
+        margin-top: var(--space-md);
+      }
+      .editorial-split,
+      .editorial-split-wide,
+      .mindmap-shell,
+      .map-layout,
+      .quiz-shell,
+      .polisinodial-columns {
+        grid-template-columns: 1fr;
+      }
+      .aside-column,
+      .mindmap-detail,
+      .polisinodial-col {
+        border-left: 0;
+        padding-left: 0;
+        border-top: var(--rule-column);
+        padding-top: var(--space-md);
+      }
+      .sequence-bar {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .columns,
+      .axes-grid,
+      .axes-grid.axes-grid-3,
+      .mindmap-nodes,
+      .sequence-stage {
+        grid-template-columns: 1fr;
+      }
+      .columns > *,
+      .axes-grid > * {
+        border-left: 0;
+        padding-left: 0;
+        padding-right: 0;
+        border-top: var(--rule-column);
+        padding-top: var(--space-md);
+      }
+      .columns > :first-child,
+      .axes-grid > :first-child {
+        border-top: 0;
+        padding-top: 0;
+      }
+      .sequence-bar {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      #map-canvas {
+        height: 360px;
+        min-height: 360px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- MASTHEAD -->
+    <header>
+      <div class="masthead-line">
+        <span class="masthead-meta">Historia de España · Siglo XVI · Tema 6</span>
+        <nav class="masthead-nav" aria-label="Navegación de la lección">
+          <a href="#introduccion">Introducción</a>
+          <a href="#carlos-i">Carlos I</a>
+          <a href="#felipe-ii">Felipe II</a>
+          <a href="#polisinodial">Mapa Polisinodial</a>
+          <a href="#infografia">Infografía Exterior</a>
+          <a href="#cronologia">Secuencia XVI</a>
+          <a href="#cuestionario">Cuestionario</a>
+        </nav>
+      </div>
+
+      <div class="masthead">
+        <h1>Los Austrias Mayores y la hegemonía hispánica del siglo XVI</h1>
+        <p class="lede">De la herencia de cuatro ramas recibida por Carlos I en 1516 al imperio planetario gobernado desde Madrid por Felipe II: relato histórico, arquitectura polisinodial, frentes exteriores y evaluación interactiva.</p>
+
+        <div class="columns" role="region" aria-label="Cifras clave del siglo XVI">
+          <div>
+            <div class="kpi-label">Carlos I / Carlos V</div>
+            <div class="kpi-value">1516–1556</div>
+            <div class="kpi-note">Fin de los Trastámara en 1516; emperador del Sacro Imperio desde 1519 hasta su abdicación en Yuste.</div>
+          </div>
+          <div>
+            <div class="kpi-label">Felipe II · El Prudente</div>
+            <div class="kpi-value">1556–1598</div>
+            <div class="kpi-note">Corte fija en Madrid desde 1561; unión personal con Portugal en las Cortes de Tomar (1580).</div>
+          </div>
+          <div>
+            <div class="kpi-label">Gobierno Central</div>
+            <div class="kpi-value">Polisinodial</div>
+            <div class="kpi-note">Consejo de Estado presidido por el rey, Consejos territoriales y Consejos técnicos especializados.</div>
+          </div>
+          <div>
+            <div class="kpi-label">Ejes Exteriores</div>
+            <div class="kpi-value">2 Pilares</div>
+            <div class="kpi-note">Defensa del catolicismo (protestantismo e Islam) y hegemonía europea frente a Francia e Inglaterra.</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- SECCIÓN 1: INTRODUCCIÓN -->
+    <section id="introduccion" class="section-open">
+      <span class="section-label">I · Introducción y marco historiográfico</span>
+      <h2>La «Monarquía universal» entre la leyenda rosa y la sangría económica</h2>
+
+      <div class="editorial-split">
+        <div>
+          <p>El siglo XVI español alborea con la entronización de la nueva dinastía de los <strong>Habsburgo</strong> en la figura de <strong>Carlos I</strong>, nieto de los Reyes Católicos. Empleando las estructuras del Estado Moderno heredadas de <strong>Isabel y Fernando</strong>, el nuevo monarca construyó una «Monarquía universal» destinada a regir los destinos del mundo entonces conocido.</p>
+          <p>Con su hijo <strong>Felipe II</strong> se consolidó el Imperio Hispánico «en el que nunca se ponía el sol», otorgando a los llamados <strong>Austrias Mayores</strong> la hegemonía europea al amparo de la unidad católica. Ese periodo constituyó el capítulo más glorioso de la historia de España.</p>
+          <p>Sin embargo, el éxito no estuvo exento de sombras. A la <strong>leyenda rosa</strong> de sus logros se opuso la <strong>leyenda negra</strong> de sus dificultades: la vulnerabilidad territorial, los problemas de gobierno a distancia y una constante sangría económica acabaron sembrando el germen de la decadencia del siglo XVII bajo los <strong>Austrias Menores</strong> (Felipe III, Felipe IV y Carlos II).</p>
+        </div>
+
+        <aside class="aside-column">
+          <span class="tag">Balance historiográfico</span>
+          <h3>Luces y sombras de los Austrias Mayores</h3>
+          <table class="broadsheet-table">
+            <thead>
+              <tr>
+                <th>Dimensión</th>
+                <th>Lectura</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Raíces del éxito</strong></td>
+                <td>Herencia territorial recibida por Carlos I y pacificación de la política interior peninsular.</td>
+              </tr>
+              <tr>
+                <td><strong>Leyenda rosa</strong></td>
+                <td>Hegemonía europea, unidad católica, prestigio militar y máxima extensión planetaria (1580).</td>
+              </tr>
+              <tr>
+                <td><strong>Leyenda negra</strong></td>
+                <td>Propaganda anglosajona y flamenca contra Felipe II como tirano, cruel y enemigo del progreso; desmentida por la historiografía contemporánea.</td>
+              </tr>
+              <tr>
+                <td><strong>Coste estructural</strong></td>
+                <td>Ruina financiera (Pavía/Italia), desgaste de la guerra de Flandes (1568–1648) e hipoteca sobre el siglo XVII.</td>
+              </tr>
+            </tbody>
+          </table>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: CARLOS I -->
+    <section id="carlos-i" class="section-open">
+      <span class="section-label">II · Carlos I: El César (1516–1556)</span>
+      <h2>Cuatro herencias dinásticas, dos revueltas peninsulares y tres frentes imperiales</h2>
+
+      <p>Tras la muerte de <strong>Fernando el Católico en 1516</strong> —que puso fin al reinado de los Trastámara en la Península Ibérica— y una breve regencia del <strong>cardenal Cisneros</strong>, Carlos I (hijo de Felipe el Hermoso y Juana la Loca) desembarcó en la costa cantábrica para asumir un conglomerado territorial sin precedentes en Europa.</p>
+
+      <!-- MAPA MENTAL 1: HERENCIA TERRITORIAL DE CARLOS I -->
+      <div class="mindmap-shell" aria-label="Mapa mental de la herencia territorial de Carlos I">
+        <div>
+          <span class="tag">Mapa mental · Herencia de Carlos I</span>
+          <h3>Explora las cuatro ramas patrimoniales</h3>
+          <p class="kpi-note">Selecciona cada origen dinástico para consultar los territorios heredados y su encaje político en 1516–1519.</p>
+          <div class="mindmap-nodes">
+            <button type="button" class="node-btn is-selected" data-branch="castilla" onclick="selectHeritageBranch('castilla', this)">
+              <span class="node-kicker">Abuelos maternos</span>
+              <span class="node-title">Corona de Castilla (Reyes Católicos)</span>
+            </button>
+            <button type="button" class="node-btn" data-branch="aragon" onclick="selectHeritageBranch('aragon', this)">
+              <span class="node-kicker">Abuelos maternos</span>
+              <span class="node-title">Corona de Aragón (Reyes Católicos)</span>
+            </button>
+            <button type="button" class="node-btn" data-branch="borgona" onclick="selectHeritageBranch('borgona', this)">
+              <span class="node-kicker">Abuela paterna</span>
+              <span class="node-title">Herencia de María de Borgoña</span>
+            </button>
+            <button type="button" class="node-btn" data-branch="austria" onclick="selectHeritageBranch('austria', this)">
+              <span class="node-kicker">Abuelo paterno · 1519</span>
+              <span class="node-title">Maximiliano I y Sacro Imperio</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="mindmap-detail" id="heritage-detail" aria-live="polite">
+          <!-- Rellenado por JS -->
+        </div>
+      </div>
+
+      <!-- POLÍTICA INTERIOR DE CARLOS I -->
+      <div class="editorial-split">
+        <div>
+          <h3>Política interior: Comunidades (1520–1522) y Germanías (1519–1523)</h3>
+          <p>Su condición de rey extranjero —desconocedor del castellano, rodeado de una corte foránea e impasible ante las leyes peninsulares— unida a su empeño por obtener recursos de las Cortes castellanas para costear la corona imperial desató dos graves rebeliones.</p>
+          <p>En Castilla, aunque su madre <strong>Juana «La Loca»</strong> mantenía el título de reina legítima (hasta su muerte en 1555), las ciudades se alzaron en <strong>Juntas de Comunidades</strong>. Exigían el regreso de Carlos a España, la Corte en Castilla, exclusión de extranjeros en cargos públicos, mayor protagonismo de las Cortes, reducción de impuestos y gastos de la Corte, y protección de la industria textil castellana. Derrotados en <strong>Villalar (1521)</strong> por las fuerzas reales y la nobleza, sus líderes —<strong>Padilla, Bravo y Maldonado</strong>— fueron ejecutados.</p>
+          <p>Paralelamente, en <strong>Valencia, Mallorca y Murcia</strong> estallaron las <strong>Germanías (1519–1523)</strong>: una rebelión antiseñorial de carácter socioeconómico en la que burgueses y artesanos lucharon contra la nobleza para reducir sus privilegios y abolir la jurisdicción señorial. Las tropas de la corona y la nobleza vencieron en 1522 y ajusticiaron a <strong>Vicente Peris</strong> y sus colaboradores.</p>
+          <p>Aunque Carlos I prescindió después de sus consejeros flamencos, racionalizó los impuestos y se «españolizó» fijando su residencia oficial en España, <strong>la monarquía fue la gran vencedora</strong>: consolidó su autoridad frente a ciudades y Cortes, atrajo a la nobleza a su fidelidad y dejó vía libre para que las <strong>oligarquías urbanas</strong> reforzaran su poder social y económico.</p>
+        </div>
+
+        <aside class="aside-column">
+          <span class="tag">Cuadro comparativo · Revueltas</span>
+          <h3>Comunidades vs. Germanías</h3>
+          <table class="broadsheet-table">
+            <thead>
+              <tr>
+                <th>Rasgo</th>
+                <th>Comunidades</th>
+                <th>Germanías</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Cronología</strong></td>
+                <td class="num-cell">1520–1522</td>
+                <td class="num-cell">1519–1523</td>
+              </tr>
+              <tr>
+                <td><strong>Ámbito</strong></td>
+                <td>Ciudades de Castilla</td>
+                <td>Valencia, Mallorca, Murcia</td>
+              </tr>
+              <tr>
+                <td><strong>Naturaleza</strong></td>
+                <td>Política e institucional (Cortes, cargos y fiscalidad)</td>
+                <td>Antiseñorial y socioeconómica (burgueses y artesanos vs. nobleza)</td>
+              </tr>
+              <tr>
+                <td><strong>Desenlace</strong></td>
+                <td>Derrota en Villalar (1521); ejecución de Padilla, Bravo y Maldonado</td>
+                <td>Derrota militar (1522); ajusticiamiento de Vicente Peris</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="pull-quote">
+            «La derrota de las Comunidades y las Germanías consolidó el poder de la monarquía frente a las Cortes y reforzó a las oligarquías urbanas.»
+          </div>
+        </aside>
+      </div>
+
+      <!-- POLÍTICA EXTERIOR DE CARLOS I -->
+      <h3>Política exterior: La construcción de un Imperio</h3>
+      <p>Aplacados los conflictos peninsulares, Carlos I articuló una política exterior basada en dos grandes principios: la <strong>defensa del Catolicismo</strong> (frente al protestantismo y el Islam) y el logro de la <strong>hegemonía europea</strong> frente a Francia.</p>
+
+      <div class="axes-grid axes-grid-3">
+        <article>
+          <span class="section-label">Frente 1 · Imperio Germánico</span>
+          <h3>Reforma protestante y Liga de Esmalcalda</h3>
+          <p><strong>Martín Lutero</strong> difundió la Reforma, acogida por los príncipes alemanes contra el centralismo imperial. Carlos V condenó sus tesis en la <strong>Dieta de Worms (1521)</strong> e intentó salidas diplomáticas en Espira y Augsburgo frente a la <strong>Liga de Esmalcalda (1531)</strong>.</p>
+          <p>Solicitó el <strong>Concilio de Trento (1545–1563)</strong> —motor de la <strong>Contrarreforma</strong>—, que selló la ruptura. Tras derrotar a los príncipes en <strong>Mühlberg (1547)</strong>, la imposibilidad de imponer la unidad religiosa condujo a la <strong>Paz de Augsburgo (1555)</strong>: dividió el Imperio en confesión católica y protestante, obligando a los súbditos a profesar la religión de su príncipe.</p>
+        </article>
+
+        <article>
+          <span class="section-label">Frente 2 · Mediterráneo</span>
+          <h3>El Imperio Otomano y los berberiscos</h3>
+          <p>Los turcos amenazaban a Carlos I en su triple condición de emperador alemán, soberano de posesiones italianas y defensor de la navegación mediterránea frente a los <strong>piratas berberiscos</strong> apoyados por Estambul.</p>
+          <p>Frenadas las tropas otomanas a las puertas de <strong>Viena</strong>, la pugna se trasladó al norte de África: el emperador logró la <strong>conquista de Túnez (1535)</strong> en el Mediterráneo central, pero fracasó en el Mediterráneo oriental en la <strong>batalla de Argel</strong>.</p>
+        </article>
+
+        <article>
+          <span class="section-label">Frente 3 · Hegemonía Europea</span>
+          <h3>Cuatro guerras contra Francisco I de Francia</h3>
+          <p>Al igual que Fernando el Católico, Carlos I se enfrentó a Francia por el dominio de la península italiana, Flandes y Borgoña. Fueron necesarias cuatro guerras para doblegar a <strong>Francisco I</strong>.</p>
+          <p>La victoria en la <strong>batalla de Pavía (1525)</strong>, el <strong>«saco de Roma» (1527)</strong> por tropas imperiales y las paces de <strong>Madrid (1526)</strong> y <strong>Cambray (1529)</strong> aseguraron el control de Italia mediante el <strong>Milanesado</strong> y un enorme prestigio militar, aunque ligados a la <strong>ruina financiera</strong>.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: FELIPE II Y HERENCIA / POLÍTICA INTERIOR -->
+    <section id="felipe-ii" class="section-open">
+      <span class="section-label">III · Felipe II: El Rey Prudente (1556–1598)</span>
+      <h2>De la abdicación de Yuste a Madrid (1561) y las Cortes de Tomar (1580)</h2>
+
+      <div class="editorial-split">
+        <div>
+          <p>Tras abdicar en <strong>1556</strong> y retirarse al monasterio de <strong>Yuste</strong>, Carlos I dividió su herencia: cedió los territorios patrimoniales de los Austrias y el derecho a aspirar a la corona imperial a su hermano <strong>Fernando</strong>, y legó a su hijo <strong>Felipe II</strong> Castilla y sus territorios de ultramar, Aragón y sus posesiones mediterráneas, los Países Bajos y el Franco Condado. Felipe II sumó además su condición de rey consorte de Inglaterra (casado con <strong>María I Tudor</strong>) y soberano de los Países Bajos.</p>
+          <p>A diferencia del carácter viajero y batallador de su padre, tras la victoria de <strong>San Quintín (1557)</strong> y la <strong>Paz de Cateau-Cambrésis (1559)</strong>, Felipe II regresó a la Península Ibérica en <strong>1559</strong> para no ausentarse jamás. En <strong>1561 fijó su residencia permanente en Madrid</strong> y construyó en sus alrededores el monasterio de <strong>El Escorial</strong>, acabando con la corte itinerante. Madrid se concibió como corte imperial y no como capital nacional: desde allí gobernó a distancia mediante una Administración y un Ejército enormes y permanentes, asistido por consejeros españoles y con gran peso de los intereses de Castilla.</p>
+          <p>Su mayor éxito diplomático llegó en <strong>1580</strong>: tras morir sin descendencia el rey portugués <strong>Sebastián de Avís</strong>, Felipe II —hijo de Isabel de Portugal y nieto de Manuel «el Afortunado»— fue entronizado rey de Portugal por las <strong>Cortes de Tomar</strong>. Fue una <strong>unión personal</strong> en la que Portugal conservó independencia en la práctica, llevando a la Monarquía hispánica a su máxima extensión planetaria y cumpliendo una antigua aspiración de los Reyes Católicos.</p>
+        </div>
+
+        <aside class="aside-column">
+          <span class="tag">Conflictos internos y Leyenda Negra</span>
+          <h3>Alpujarras, Antonio Pérez y propaganda rival</h3>
+          <p>La política de confesionalidad católica, «hispanización» y autoritarismo regio generó graves tensiones internas:</p>
+          <ul class="editorial-list">
+            <li><strong>Rebelión de las Alpujarras (1568–1570):</strong> provocada por la intolerancia religiosa basada en la limpieza de sangre y la Inquisición contra los moriscos. Sofocada por <strong>Juan de Austria</strong>, terminó con la dispersión de los moriscos granadinos por Castilla.</li>
+            <li><strong>Conflicto de Antonio Pérez:</strong> tras descubrir las manipulaciones de su secretario, Felipe II ordenó encarcelarlo, pero Pérez huyó a Aragón y se acogió a la jurisdicción del <strong>Justicia del reino</strong>. Al recurrir el rey a la Inquisición de Zaragoza acusándolo de hereje, los aragoneses se amotinaron al grito de <em>«contrafuero»</em>. Felipe II envió un ejército, sofocó la revuelta y ejecutó al <strong>Justicia Mayor</strong>. Impuso poder nombrar un virrey no aragonés y que el Justicia Mayor fuera designado por el rey, aunque respetó en lo esencial los fueros.</li>
+            <li><strong>La Leyenda Negra:</strong> anglosajones y flamencos retrataron a Felipe II como déspota cruel, enemigo del progreso y responsable de la muerte de su hijo <strong>don Carlos</strong>, extendiendo tópicos contra los españoles que la historiografía contemporánea ha desmentido.</li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 4: MAPA MENTAL POLISINODIAL -->
+    <section id="polisinodial" class="section-open">
+      <span class="section-label">IV · Mapa mental de la Administración</span>
+      <h2>El sistema de gobierno polisinodial y la administración territorial y local</h2>
+      <p>La Monarquía hispánica del siglo XVI reunía reinos y territorios muy dispersos, muchos con leyes e instituciones propias y alto grado de autonomía. Para gobernarlos sin borrar su diversidad se adoptó un <strong>sistema polisinodial</strong> —gobierno mediante sínodos o consejos—, iniciado por los Reyes Católicos y perfeccionado por Carlos I y Felipe II.</p>
+
+      <div class="polisinodial-columns" role="region" aria-label="Mapa mental del sistema polisinodial">
+        <div class="polisinodial-col">
+          <span class="tag">1 · Administración Central</span>
+          <h3>Consejos de la Monarquía</h3>
+          <button type="button" class="council-item is-selected" data-council="estado" onclick="selectCouncil('estado', this)">
+            <span>Consejo de Estado</span><span>→</span>
+          </button>
+          <button type="button" class="council-item" data-council="castilla" onclick="selectCouncil('castilla', this)">
+            <span>Consejo de Castilla</span><span>→</span>
+          </button>
+          <button type="button" class="council-item" data-council="territoriales" onclick="selectCouncil('territoriales', this)">
+            <span>Aragón, Indias, Italia, Flandes y Portugal</span><span>→</span>
+          </button>
+          <button type="button" class="council-item" data-council="tecnicos" onclick="selectCouncil('tecnicos', this)">
+            <span>Consejos Técnicos</span><span>→</span>
+          </button>
+        </div>
+
+        <div class="polisinodial-col">
+          <span class="tag">2 · Administración Territorial y Local</span>
+          <h3>Reinos y Municipios</h3>
+          <button type="button" class="council-item" data-council="virreyes" onclick="selectCouncil('virreyes', this)">
+            <span>Virreyes, Cortes y Audiencias</span><span>→</span>
+          </button>
+          <button type="button" class="council-item" data-council="castellanos" onclick="selectCouncil('castellanos', this)">
+            <span>Municipios castellanos</span><span>→</span>
+          </button>
+          <button type="button" class="council-item" data-council="aragoneses" onclick="selectCouncil('aragoneses', this)">
+            <span>Municipios aragoneses</span><span>→</span>
+          </button>
+          <button type="button" class="council-item" data-council="senoriales" onclick="selectCouncil('senoriales', this)">
+            <span>Municipios de jurisdicción señorial</span><span>→</span>
+          </button>
+        </div>
+
+        <div class="polisinodial-col" id="council-detail" aria-live="polite">
+          <!-- Rellenado por JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 5: INFOGRAFÍA EXTERIOR Y MAPA GEOPOLÍTICO -->
+    <section id="infografia" class="section-open">
+      <span class="section-label">V · Infografía: Imperio de los Austrias Mayores</span>
+      <h2>Geografía de los frentes militares y los cuatro ejes exteriores de Felipe II</h2>
+      <p>La política exterior de Felipe II heredó exactamente los principios de Carlos I: <strong>hegemonía hispánica en Europa</strong> y <strong>defensa del catolicismo</strong>. Explora en el mapa vectorial los escenarios decisivos del siglo XVI y compara los cuatro frentes del Rey Prudente.</p>
+
+      <div class="btn-row" role="group" aria-label="Filtrar hitos en el mapa por monarca">
+        <button type="button" class="btn btn-secondary is-active" data-map-filter="all" onclick="filterMapEvents('all', this)">Todos los escenarios (1516–1598)</button>
+        <button type="button" class="btn btn-secondary" data-map-filter="carlos" onclick="filterMapEvents('carlos', this)">Carlos I · El César (1516–1556)</button>
+        <button type="button" class="btn btn-secondary" data-map-filter="felipe" onclick="filterMapEvents('felipe', this)">Felipe II · El Prudente (1556–1598)</button>
+      </div>
+
+      <div class="map-layout">
+        <div>
+          <div id="map-canvas" role="img" aria-label="Mapa vectorial de Europa y el Mediterráneo con los principales hitos de Carlos I y Felipe II"></div>
+          <div class="legend-row">
+            <span><span class="legend-swatch" style="background-color: var(--data-1);"></span>Hitos de Carlos I</span>
+            <span><span class="legend-swatch" style="background-color: var(--data-2);"></span>Hitos de Felipe II</span>
+            <span class="status-note">Límites vectoriales: Natural Earth (dominio público)</span>
+          </div>
+        </div>
+
+        <div class="newsprint-panel" id="map-detail-panel" aria-live="polite">
+          <!-- Rellenado por JS -->
+        </div>
+      </div>
+
+      <!-- 4 EJES EXTERIORES DE FELIPE II -->
+      <h3 style="margin-top: var(--space-xl);">Los cuatro ejes de la política exterior de Felipe II</h3>
+      <div class="axes-grid">
+        <article>
+          <span class="section-label">Eje 1 · Francia</span>
+          <h3>De San Quintín a Vervins</h3>
+          <p>Relación menos conflictiva que la de Carlos I. Tras la victoria inicial en <strong>San Quintín (1557)</strong> y la <strong>Paz de Cateau-Cambrésis (1559)</strong>, Felipe II apoyó al bando católico frente a los hugonotes y cerró la <strong>Paz de Vervins (1598)</strong> con Enrique IV.</p>
+        </article>
+        <article>
+          <span class="section-label">Eje 2 · Mediterráneo</span>
+          <h3>Los turcos y Lepanto (1571)</h3>
+          <p>Priorizó la defensa del Mediterráneo occidental construyendo barcos en Italia y Cataluña. Tras la conquista turca de Chipre, formó la <strong>Liga Santa</strong> (Felipe II, Santa Sede y Venecia), venciendo en <strong>Lepanto (1571)</strong> al mando de Juan de Austria, aunque en <strong>1574 se perdió Túnez</strong> y persistió la piratería berberisca.</p>
+        </article>
+        <article>
+          <span class="section-label">Eje 3 · Flandes</span>
+          <h3>Rebelión y guerra (1568–1648)</h3>
+          <p>Autoritarismo regio, alta presión fiscal y difusión del <strong>calvinismo</strong> en el norte provocaron la sublevación. Ni la dureza del <strong>Duque de Alba</strong> ni la vía conciliadora de Juan de Austria, Alejandro Farnesio e Isabel Clara Eugenia evitaron la división: el norte (<strong>Provincias Unidas</strong> con Guillermo de Orange) alcanzó la independencia en <strong>1648</strong>, quedando el sur católico bajo dominio español.</p>
+        </article>
+        <article>
+          <span class="section-label">Eje 4 · Inglaterra</span>
+          <h3>De aliados a la Gran Armada</h3>
+          <p>De aliado con <strong>María I Tudor</strong> a rival con la anglicana <strong>Isabel I</strong> por tres motivos: religión, apoyo inglés a los rebeldes flamencos (interceptación de oro y tropas) y ataques de <strong>corsarios ingleses</strong> en el Caribe. Tras la ejecución de <strong>María Estuardo</strong>, Felipe II envió la <strong>Gran Armada / Armada Invencible (1588)</strong>, un rotundo fracaso que prolongó la guerra hasta <strong>1604</strong>.</p>
+        </article>
+      </div>
+
+      <!-- TABLA COMPARATIVA CARLOS I VS FELIPE II -->
+      <h3>Síntesis comparada: Carlos I frente a Felipe II</h3>
+      <table class="broadsheet-table">
+        <thead>
+          <tr>
+            <th>Criterio histórico</th>
+            <th>Carlos I (1516–1556)</th>
+            <th>Felipe II (1556–1598)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Territorios clave</strong></td>
+            <td>Castilla, Aragón, Países Bajos, Franco Condado y Austria / Sacro Imperio (1519)</td>
+            <td>Hispánicos y americanos, Países Bajos, Franco Condado + Portugal (Cortes de Tomar, 1580)</td>
+          </tr>
+          <tr>
+            <td><strong>Modelo de corte</strong></td>
+            <td>Corte itinerante; viajero y batallador por sus dominios</td>
+            <td>Residencia permanente en Madrid (1561) y El Escorial; gobierno a distancia</td>
+          </tr>
+          <tr>
+            <td><strong>Conflictos internos</strong></td>
+            <td>Comunidades de Castilla (1520–1522) y Germanías (1519–1523)</td>
+            <td>Alpujarras (1568–1570) y caso Antonio Pérez en Aragón</td>
+          </tr>
+          <tr>
+            <td><strong>Frente religioso</strong></td>
+            <td>Dieta de Worms (1521), Mühlberg (1547) y Paz de Augsburgo (1555)</td>
+            <td>Contrarreforma autoritaria, calvinismo en Flandes e Isabel I en Inglaterra</td>
+          </tr>
+          <tr>
+            <td><strong>Balance económico</strong></td>
+            <td>Prestigio militar en Italia ligado a la ruina financiera</td>
+            <td>Costes de Flandes (1568–1648) y fracaso de 1588 que hipotecan a los Austrias Menores</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SECCIÓN 6: SECUENCIA GUIADA / ENFOQUE VÍDEO -->
+    <section id="cronologia" class="section-open">
+      <span class="section-label">VI · Secuencia guiada «Austrias Mayores: Siglo XVI»</span>
+      <h2>Recorrido cronológico comentado de la centuria (1516–1604)</h2>
+      <p>Avanza paso a paso por los doce hitos estructurales de la lección o activa la reproducción guiada para seguir la cadena de causas y consecuencias desde el fin de los Trastámara hasta el tránsito hacia los Austrias Menores.</p>
+
+      <div class="sequence-shell">
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" id="seq-prev-btn" onclick="stepSequence(-1)">← Anterior</button>
+          <button type="button" class="btn btn-primary" id="seq-play-btn" onclick="toggleSequencePlay()">Reproducir secuencia</button>
+          <button type="button" class="btn btn-secondary" id="seq-next-btn" onclick="stepSequence(1)">Siguiente →</button>
+          <span class="status-note" id="seq-counter">Capítulo 1 de 12</span>
+        </div>
+
+        <div class="sequence-bar" id="sequence-pips" role="tablist" aria-label="Capítulos de la secuencia cronológica">
+          <!-- Generado por JS -->
+        </div>
+
+        <div class="sequence-stage" id="sequence-stage" aria-live="polite">
+          <!-- Generado por JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 7: CONCLUSIÓN + CUESTIONARIO -->
+    <section id="cuestionario" class="section-open">
+      <span class="section-label">VII · Conclusión y «Imperio Español Cuestionario»</span>
+      <h2>El peaje de la hegemonía y comprobación de conocimientos</h2>
+      <p>Despojados del absoluto heroísmo, <strong>Carlos I y Felipe II</strong> encumbraron a los reinos españoles como la primera potencia europea, pero el desgaste político y socioeconómico hipotecó los reinados de <strong>Felipe III, Felipe IV y Carlos II</strong>. Enmarcados en un siglo XVII de crisis generalizada, la perspectiva histórica actual matiza los tópicos peyorativos que separaban tajantemente el cenit de los Austrias Mayores de la decadencia de los Austrias Menores.</p>
+
+      <div class="quiz-shell">
+        <div class="newsprint-panel">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: var(--space-sm); margin-bottom: var(--space-md);">
+            <div>
+              <span class="tag" id="quiz-progress-label">Pregunta 1 de 12</span>
+              <h3 id="quiz-question-title" style="margin-top: var(--space-xs);">Cargando pregunta…</h3>
+            </div>
+            <span class="kpi-label" id="quiz-score-badge">Aciertos: 0 / 12</span>
+          </div>
+
+          <div id="quiz-options-container"></div>
+          <div id="quiz-feedback-box" class="quiz-feedback" hidden></div>
+
+          <div class="btn-row" style="margin-top: var(--space-md);">
+            <button type="button" class="btn btn-secondary" id="quiz-prev-btn" onclick="moveQuiz(-1)">← Anterior</button>
+            <button type="button" class="btn btn-primary" id="quiz-next-btn" onclick="moveQuiz(1)">Siguiente →</button>
+            <button type="button" class="btn btn-secondary" id="quiz-reset-btn" onclick="resetQuiz(this)">Reiniciar cuestionario</button>
+          </div>
+        </div>
+
+        <aside class="aside-column">
+          <span class="tag">Progreso de estudio guardado</span>
+          <h3>Dominio de la lección</h3>
+          <p class="kpi-note">Marca los bloques que ya dominas. Tu progreso y respuestas del cuestionario se conservan automáticamente.</p>
+          <div id="study-checklist">
+            <label class="check-item">
+              <input type="checkbox" data-check="intro" onchange="toggleStudyCheck('intro', this.checked)">
+              <span>1. Introducción: Habsburgo, leyenda rosa y leyenda negra</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" data-check="carlos_herencia" onchange="toggleStudyCheck('carlos_herencia', this.checked)">
+              <span>2. Herencia territorial de Carlos I (4 ramas, 1516–1519)</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" data-check="carlos_interior_ext" onchange="toggleStudyCheck('carlos_interior_ext', this.checked)">
+              <span>3. Comunidades, Germanías y 3 frentes de Carlos V</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" data-check="felipe_polisinodial" onchange="toggleStudyCheck('felipe_polisinodial', this.checked)">
+              <span>4. Felipe II: Madrid (1561), sistema polisinodial e interior</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" data-check="felipe_exterior" onchange="toggleStudyCheck('felipe_exterior', this.checked)">
+              <span>5. Política exterior de Felipe II (Francia, Turcos, Flandes, Inglaterra)</span>
+            </label>
+          </div>
+          <p class="status-note" id="save-status-msg" style="margin-top: var(--space-md);">Estado listo.</p>
+        </aside>
+      </div>
+    </section>
+
+    <footer class="source-footer">
+      <strong>Fuente histórica de la lección:</strong> Contenidos basados íntegramente en <em>Tema 6. El reinado de los Austrias Mayores. Política exterior del siglo XVI</em>, integrando los enfoques de presentación narrativa, mapa mental institucional, infografía geopolítica, secuencia cronológica guiada y cuestionario de repaso.
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    // =========================================================================
+    // DATOS HISTÓRICOS ESTRICTAMENTE CEÑIDOS A LA FUENTE
+    // =========================================================================
+
+    const HERITAGE_BRANCHES = {
+      castilla: {
+        kicker: `Abuelos maternos · Isabel y Fernando`,
+        title: `Corona de Castilla, Reino de Navarra y América`,
+        summary: `Tras la muerte de Fernando el Católico en 1516 (fin de los Trastámara) y la breve regencia del cardenal Cisneros, Carlos I heredó la Corona de Castilla junto con el Reino de Navarra y los territorios de América. Aunque su madre Juana «La Loca» conservó el título de reina legítima de Castilla hasta su muerte en 1555, estaba incapacitada para reinar.`,
+        impact: `Castilla aportó el núcleo de recursos financieros que Carlos I solicitó en las Cortes para obtener la corona imperial, lo que desencadenó la revuelta de las Comunidades (1520–1522).`
+      },
+      aragon: {
+        kicker: `Abuelos maternos · Reyes Católicos`,
+        title: `Corona de Aragón y posesiones mediterráneas`,
+        summary: `Por la rama aragonesa de Fernando el Católico, Carlos I recibió los reinos y territorios de Aragón, Cataluña, Valencia, Cerdeña y el reino de Nápoles y Sicilia.`,
+        impact: `Las posesiones italianas situaron a Carlos I en rivalidad directa con Francia (Francisco I) por el control de la península italiana y lo expusieron a la amenaza naval del Imperio Otomano y los piratas berberiscos.`
+      },
+      borgona: {
+        kicker: `Abuela paterna · María de Borgoña`,
+        title: `Países Bajos y Franco Condado`,
+        summary: `Por vía paterna (hijo de Felipe el Hermoso y nieto de María de Borgoña), Carlos I heredó los Países Bajos y el Franco Condado.`,
+        impact: `Estos territorios alimentaron la pugna con Francia por Flandes y Borgoña bajo Carlos I y, ya bajo Felipe II, originaron el prolongado problema de Flandes (1568–1648).`
+      },
+      austria: {
+        kicker: `Abuelo paterno · Maximiliano I Habsburgo (1519)`,
+        title: `Territorios patrimoniales de Austria y título imperial (Carlos V)`,
+        summary: `Desde 1519, a la muerte del emperador alemán Maximiliano I Habsburgo, Carlos I recibió los territorios patrimoniales de Austria, integrados en el Sacro Imperio Romano Germánico, del cual fue elegido emperador en 1519 con el nombre de Carlos V.`,
+        impact: `Su condición de emperador alemán lo enfrentó directamente a la Reforma protestante de Martín Lutero y a los príncipes alemanes de la Liga de Esmalcalda, así como al avance otomano ante Viena.`
+      }
+    };
+
+    const POLISINODIAL_NODES = {
+      estado: {
+        tag: `Administración Central · Cúspide`,
+        title: `El Consejo de Estado`,
+        body: `Creado por Carlos I e integrado por personalidades de los distintos reinos, representaba el principio de unidad de la monarquía por encima de todos los demás Consejos. Lo presidía el propio rey y asumía las grandes cuestiones de Estado: política exterior, guerra y paz.`
+      },
+      castilla: {
+        tag: `Administración Central · Consejo Territorial`,
+        title: `El Consejo de Castilla`,
+        body: `Procedente de la transformación del antiguo Consejo Real por los Reyes Católicos, tuvo siempre mayor importancia que el resto de consejos territoriales, con competencias de gobierno muy amplias y variadas y funciones de tribunal supremo de justicia.`
+      },
+      territoriales: {
+        tag: `Administración Central · Diversidad de Reinos`,
+        title: `Consejos de Aragón, Indias, Italia, Flandes y Portugal`,
+        body: `Exponente de la gran diversidad territorial de la monarquía, atendían los asuntos específicos de cada reino o territorio. El primero creado (bajo los Reyes Católicos) fue el Consejo de Aragón, al que se sumaron los de Indias (asuntos americanos), Italia, Flandes y Portugal.`
+      },
+      tecnicos: {
+        tag: `Administración Central · Especialización`,
+        title: `Consejos Técnicos`,
+        body: `Tenían competencias concretas sobre materias que requerían una atención particular: Inquisición, Órdenes Militares, Hacienda y Guerra.`
+      },
+      virreyes: {
+        tag: `Administración Territorial · Autonomía foral`,
+        title: `Virreyes, Cortes y Audiencias`,
+        body: `Cada territorio conservó instituciones propias. Los virreyes suplían al monarca en los territorios no castellanos; las Cortes de Navarra y de la Corona de Aragón fueron más reivindicativas que las de Castilla por su doctrina pactista; y las Audiencias actuaron como tribunales superiores de justicia con nuevas sedes creadas durante el siglo XVI.`
+      },
+      castellanos: {
+        tag: `Administración Local · Castilla`,
+        title: `Municipios castellanos`,
+        body: `Continuó el sistema de regidores y corregidores controlado por las oligarquías locales. Al mismo tiempo, Carlos I y sobre todo Felipe II impulsaron la venta de cargos municipales con carácter vitalicio e incluso hereditario para recaudar nuevos ingresos.`
+      },
+      aragoneses: {
+        tag: `Administración Local · Corona de Aragón`,
+        title: `Municipios aragoneses`,
+        body: `Su principal cambio durante el periodo fue la extensión progresiva a todos los reinos de la insaculación como procedimiento de elección de cargos, lo que evitaba disputas por el poder municipal.`
+      },
+      senoriales: {
+        tag: `Administración Local · Señoríos`,
+        title: `Municipios bajo jurisdicción señorial`,
+        body: `Se regían por las mismas leyes que los lugares de realengo, y sus vasallos podían apelar ante la Audiencia correspondiente contra las sentencias dictadas por los tribunales señoriales.`
+      }
+    };
+
+    const MAP_EVENTS = [
+      {
+        id: `madrid`,
+        monarch: `felipe`,
+        name: `Madrid y El Escorial (1561)`,
+        coords: [-3.7038, 40.4168],
+        year: `1561`,
+        role: `Sede permanente de la Monarquía hispánica`,
+        detail: `Tras regresar a la Península en 1559, Felipe II fijó en 1561 su residencia permanente en Madrid y construyó en sus alrededores el monasterio de El Escorial. Acabó con la corte itinerante y gobernó a distancia mediante una Administración polisinodial y un Ejército permanentes.`
+      },
+      {
+        id: `villalar`,
+        monarch: `carlos`,
+        name: `Villalar · Comunidades (1521)`,
+        coords: [-5.138, 41.55],
+        year: `1520–1522`,
+        role: `Derrota de los comuneros castellanos`,
+        detail: `Las fuerzas reales apoyadas por la nobleza derrotaron en Villalar (1521) a las Juntas de Comunidades y ejecutaron a sus líderes (Padilla, Bravo y Maldonado), consolidando el poder monárquico frente a las ciudades y Cortes.`
+      },
+      {
+        id: `valencia`,
+        monarch: `carlos`,
+        name: `Valencia · Germanías (1519–1523)`,
+        coords: [-0.3763, 39.4699],
+        year: `1519–1523`,
+        role: `Rebelión antiseñorial`,
+        detail: `En Valencia, Mallorca y Murcia, burgueses y artesanos se enfrentaron a la nobleza para abolir la jurisdicción señorial. Derrotados en 1522, Vicente Peris y sus colaboradores fueron ajusticiados.`
+      },
+      {
+        id: `tomar`,
+        monarch: `felipe`,
+        name: `Tomar · Corona de Portugal (1580)`,
+        coords: [-8.41, 39.60],
+        year: `1580`,
+        role: `Unión personal con Portugal`,
+        detail: `Tras morir sin descendencia Sebastián de Avís, las Cortes de Tomar entronizaron a Felipe II como rey de Portugal por derecho de su madre Isabel de Portugal. El imperio alcanzó su máxima extensión manteniendo Portugal independencia práctica.`
+      },
+      {
+        id: `alpujarras`,
+        monarch: `felipe`,
+        name: `Las Alpujarras (1568–1570)`,
+        coords: [-3.3, 36.93],
+        year: `1568–1570`,
+        role: `Rebelión de los moriscos`,
+        detail: `La intolerancia religiosa basada en la limpieza de sangre y la Inquisición motivó la rebelión morisca en las Alpujarras, sofocada por Juan de Austria y seguida de la dispersión de los moriscos granadinos por Castilla.`
+      },
+      {
+        id: `zaragoza`,
+        monarch: `felipe`,
+        name: `Zaragoza · Antonio Pérez`,
+        coords: [-0.8891, 41.6488],
+        year: `Reinado de Felipe II`,
+        role: `Choque entre absolutismo y fueros aragoneses`,
+        detail: `Antonio Pérez huyó a Aragón acogiéndose al Justicia del reino. Al intervenir la Inquisición de Zaragoza por orden real, el pueblo se amotinó al grito de «contrafuero». Felipe II envió un ejército, ejecutó al Justicia Mayor y pasó su nombramiento a potestad regia.`
+      },
+      {
+        id: `pavia`,
+        monarch: `carlos`,
+        name: `Pavía / Milanesado (1525)`,
+        coords: [9.158, 45.185],
+        year: `1525`,
+        role: `Hegemonía en Italia frente a Francisco I`,
+        detail: `La victoria española en Pavía (1525), seguida del saco de Roma (1527) y las paces de Madrid (1526) y Cambray (1529), otorgó a Carlos I el control de Italia con la conquista del Milanesado, junto a la ruina financiera.`
+      },
+      {
+        id: `worms`,
+        monarch: `carlos`,
+        name: `Dieta de Worms (1521)`,
+        coords: [8.3507, 49.6341],
+        year: `1521`,
+        role: `Condena de Martín Lutero`,
+        detail: `Carlos V asistió a la Dieta de Worms (1521), donde Martín Lutero expuso sus tesis religiosas y el emperador condenó públicamente sus teorías.`
+      },
+      {
+        id: `muhlberg`,
+        monarch: `carlos`,
+        name: `Mühlberg (1547)`,
+        coords: [13.21, 51.43],
+        year: `1547`,
+        role: `Victoria sobre la Liga de Esmalcalda`,
+        detail: `Tras la ruptura sellada por el Concilio de Trento (1545–1563), Carlos V derrotó a la Liga de Esmalcalda en Mühlberg (1547), aunque no logró la reconciliación religiosa.`
+      },
+      {
+        id: `augsburgo`,
+        monarch: `carlos`,
+        name: `Paz de Augsburgo (1555)`,
+        coords: [10.8978, 48.3705],
+        year: `1555`,
+        role: `División confesional del Imperio`,
+        detail: `La Paz de Augsburgo dividió el Sacro Imperio en dos confesiones (católica y protestante) y obligó a los súbditos a profesar en cada territorio la religión de su príncipe.`
+      },
+      {
+        id: `viena`,
+        monarch: `carlos`,
+        name: `Viena (Imperio Otomano)`,
+        coords: [16.3738, 48.2082],
+        year: `Reinado de Carlos V`,
+        role: `Contención turca en Centroeuropa`,
+        detail: `El ejército imperial frenó a las tropas del Imperio Otomano a las puertas de Viena antes de proseguir la disputa por el Mediterráneo.`
+      },
+      {
+        id: `tunez`,
+        monarch: `carlos`,
+        name: `Túnez (1535 y 1574)`,
+        coords: [10.1815, 36.8065],
+        year: `1535 / 1574`,
+        role: `Control del Mediterráneo central`,
+        detail: `Conquistada por Carlos I en 1535 frente al Imperio Otomano y los piratas berberiscos; posteriormente perdida por España en 1574 bajo Felipe II.`
+      },
+      {
+        id: `argel`,
+        monarch: `carlos`,
+        name: `Argel (Fracaso imperial)`,
+        coords: [3.0588, 36.7538],
+        year: `Reinado de Carlos I`,
+        role: `Revés frente a los turcos y berberiscos`,
+        detail: `Tras la toma de Túnez, Carlos I fracasó en la batalla de Argel en su pugna por el control mediterráneo frente a los otomanos y piratas berberiscos.`
+      },
+      {
+        id: `lepanto`,
+        monarch: `felipe`,
+        name: `Lepanto (1571)`,
+        coords: [21.83, 38.39],
+        year: `1571`,
+        role: `Victoria de la Liga Santa`,
+        detail: `Tras la conquista turca de Chipre (Venecia), la Liga Santa (Felipe II, Santa Sede y República de Venecia), al mando de Juan de Austria, venció a la flota otomana en Lepanto (1571).`
+      },
+      {
+        id: `sanquintin`,
+        monarch: `felipe`,
+        name: `San Quintín (1557)`,
+        coords: [3.2876, 49.8471],
+        year: `1557`,
+        role: `Victoria frente a Francia`,
+        detail: `La victoria en la batalla de San Quintín (1557) condujo a la Paz de Cateau-Cambrésis (1559), tras la cual Felipe II regresó definitivamente a la Península Ibérica.`
+      },
+      {
+        id: `flandes`,
+        monarch: `felipe`,
+        name: `Flandes / Provincias Unidas (1568–1648)`,
+        coords: [4.9041, 52.3676],
+        year: `1568–1648`,
+        role: `Guerra de los Países Bajos`,
+        detail: `El calvinismo en el norte, la presión fiscal y el autoritarismo desencadenaron la rebelión. Tras el Duque de Alba y las gestiones de Juan de Austria, Farnesio e Isabel Clara Eugenia, el norte liderado por Guillermo de Orange logró la independencia en 1648 (Provincias Unidas) y el sur siguió católico y español.`
+      },
+      {
+        id: `inglaterra`,
+        monarch: `felipe`,
+        name: `Inglaterra · Gran Armada (1588)`,
+        coords: [-1.5, 51.2],
+        year: `1588–1604`,
+        role: `Armada Invencible contra Isabel I`,
+        detail: `Rivalidad religiosa (anglicanismo), apoyo inglés a los rebeldes flamencos, ataques de corsarios en el Caribe y ejecución de María Estuardo llevaron al envío de la Gran Armada (1588), cuyo rotundo fracaso prolongó la guerra hasta la paz de 1604.`
+      }
+    ];
+
+    const SEQUENCE_STEPS = [
+      {
+        year: `1516`,
+        tag: `Sucesión dinástica`,
+        monarch: `Carlos I`,
+        title: `Fin de los Trastámara y llegada de los Habsburgo`,
+        body: `La muerte de Fernando el Católico en 1516 cierra el reinado de los Trastámara. Tras la breve regencia del cardenal Cisneros, Carlos I desembarca en la costa cantábrica con la doble herencia de Castilla (incluida Navarra y América), Aragón (con Nápoles, Sicilia y Cerdeña) y los Países Bajos y Franco Condado por María de Borgoña.`
+      },
+      {
+        year: `1519`,
+        tag: `Corona Imperial`,
+        monarch: `Carlos V`,
+        title: `Elección como Emperador del Sacro Imperio`,
+        body: `A la muerte de su abuelo paterno Maximiliano I Habsburgo en 1519, Carlos recibe los territorios patrimoniales de Austria y es elegido emperador alemán con el nombre de Carlos V. Ese mismo año comienzan las Germanías en Valencia y Mallorca (1519–1523).`
+      },
+      {
+        year: `1520–1522`,
+        tag: `Política Interior`,
+        monarch: `Carlos I`,
+        title: `Comunidades en Castilla y victoria monárquica`,
+        body: `Rechazado por su corte extranjera y las exigencias fiscales para la corona imperial, el movimiento comunero es derrotado en Villalar (1521), con la ejecución de Padilla, Bravo y Maldonado. En 1522 caen las Germanías (ajusticiamiento de Vicente Peris). Carlos I españoliza su corte, pero la monarquía y las oligarquías urbanas salen muy fortalecidas.`
+      },
+      {
+        year: `1521–1529`,
+        tag: `Europa y Reforma`,
+        monarch: `Carlos V`,
+        title: `Dieta de Worms y hegemonía en Italia`,
+        body: `En 1521 Carlos V condena las tesis de Martín Lutero en la Dieta de Worms. Al mismo tiempo libra cuatro guerras contra Francisco I de Francia: vence en Pavía (1525), se produce el «saco de Roma» (1527) y las paces de Madrid (1526) y Cambray (1529) aseguran el Milanesado y el control de Italia, a costa de la ruina financiera.`
+      },
+      {
+        year: `1535–1555`,
+        tag: `Mediterráneo y Alemania`,
+        monarch: `Carlos V`,
+        title: `De la toma de Túnez a la Paz de Augsburgo`,
+        body: `Tras frenar a los turcos ante Viena y conquistar Túnez (1535) —aunque fracasa en Argel—, Carlos V impulsa el Concilio de Trento (1545–1563) y vence a la Liga de Esmalcalda en Mühlberg (1547). Sin lograr la unidad religiosa, firma la Paz de Augsburgo (1555), dividiendo el Imperio en católico y protestante.`
+      },
+      {
+        year: `1556–1561`,
+        tag: `Cambio de Reinado`,
+        monarch: `Felipe II`,
+        title: `Abdicación en Yuste, Cateau-Cambrésis y corte fija en Madrid`,
+        body: `Carlos I abdica en 1556, cede Austria y el derecho imperial a su hermano Fernando y lega el resto a Felipe II. Tras vencer en San Quintín (1557) y firmar la Paz de Cateau-Cambrésis (1559), Felipe II regresa a la Península para no volver a salir y fija la corte permanente en Madrid (1561), erigiendo El Escorial.`
+      },
+      {
+        year: `1568–1570`,
+        tag: `Política Interior`,
+        monarch: `Felipe II`,
+        title: `Rebelión de los moriscos en las Alpujarras`,
+        body: `La política de intolerancia religiosa apoyada en la limpieza de sangre y la Inquisición desata la rebelión de las Alpujarras. Juan de Austria sofoca el levantamiento y los moriscos granadinos son dispersados por Castilla.`
+      },
+      {
+        year: `1568–1648`,
+        tag: `Flandes`,
+        monarch: `Felipe II`,
+        title: `Estallido de la guerra en los Países Bajos`,
+        body: `La difusión del calvinismo en el norte, la presión fiscal y el autoritarismo regio provocan la rebelión. Tras la represión del Duque de Alba y los intentos conciliadores posteriores, el conflicto se torna guerra de independencia que divide el territorio entre el sur católico español y las Provincias Unidas del norte (independientes en 1648).`
+      },
+      {
+        year: `1571–1574`,
+        tag: `Mediterráneo`,
+        monarch: `Felipe II`,
+        title: `Victoria de Lepanto y pérdida de Túnez`,
+        body: `Ante la toma otomana de Chipre, Felipe II forma la Liga Santa con la Santa Sede y Venecia. Juan de Austria vence en Lepanto (1571), aunque la pérdida de Túnez (1574) confirma que la piratería berberisca seguirá amenazando las costas españolas.`
+      },
+      {
+        year: `1580`,
+        tag: `Máxima extensión`,
+        monarch: `Felipe II`,
+        title: `Entronización como rey de Portugal en las Cortes de Tomar`,
+        body: `Muerto sin descendencia Sebastián de Avís, Felipe II hace valer su derecho como nieto de Manuel «el Afortunado» y es reconocido rey de Portugal en unión personal, alcanzando la Monarquía hispánica su máxima extensión planetaria.`
+      },
+      {
+        year: `1588–1604`,
+        tag: `Conflicto Atlántico`,
+        monarch: `Felipe II`,
+        title: `La Gran Armada contra Inglaterra y conflicto de Antonio Pérez`,
+        body: `La rivalidad con la anglicana Isabel I (apoyo a Flandes, corsarios en el Caribe y ejecución de María Estuardo) lleva al envío de la Gran Armada (1588), que fracasa rotundamente (paz en 1604). En el interior, el caso Antonio Pérez enfrenta el absolutismo real con los fueros de Aragón, culminando en la ejecución del Justicia Mayor.`
+      },
+      {
+        year: `1598–S. XVII`,
+        tag: `Legado histórico`,
+        monarch: `Balance dinástico`,
+        title: `Paz de Vervins y transición hacia los Austrias Menores`,
+        body: `La Paz de Vervins (1598) con Enrique IV cierra el reinado de Felipe II. El desgaste político y socioeconómico de ambos Austrias Mayores hipoteca los reinados de Felipe III, Felipe IV y Carlos II, enmarcados hoy por la historiografía en una centuria de crisis generalizada.`
+      }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        q: `¿Qué acontecimiento de 1516 puso fin al reinado de los Trastámara en la Península Ibérica?`,
+        options: [
+          `La muerte de Fernando el Católico, seguida de una breve regencia del cardenal Cisneros`,
+          `La abdicación de Carlos I en el monasterio de Yuste`,
+          `La derrota de los comuneros en la batalla de Villalar`,
+          `La firma de la Paz de Cateau-Cambrésis`
+        ],
+        correct: 0,
+        explanation: `Con la muerte de Fernando el Católico en 1516 terminó el reinado de los Trastámara; tras una breve regencia del cardenal Cisneros, Carlos I asumió su vasta herencia.`
+      },
+      {
+        q: `¿Qué territorios heredó Carlos I por parte de su abuela paterna, María de Borgoña?`,
+        options: [
+          `La Corona de Castilla, Navarra y América`,
+          `Los Países Bajos y el Franco Condado`,
+          `Los territorios patrimoniales de Austria y el Sacro Imperio`,
+          `Aragón, Cataluña, Valencia, Cerdeña, Nápoles y Sicilia`
+        ],
+        correct: 1,
+        explanation: `De María de Borgoña heredó los Países Bajos y el Franco Condado; de los Reyes Católicos recibió Castilla y Aragón, y de Maximiliano I (1519) recibió Austria y el Sacro Imperio.`
+      },
+      {
+        q: `¿Cuál fue una de las principales consecuencias de la derrota de las Comunidades (1521) y las Germanías (1522)?`,
+        options: [
+          `La abolición de la jurisdicción señorial en Valencia y Mallorca`,
+          `La consolidación del poder de la monarquía frente a las Cortes y el refuerzo de las oligarquías urbanas`,
+          `El traslado inmediato de la corte imperial a Bruselas`,
+          `La entrega de los cargos públicos castellanos a consejeros flamencos`
+        ],
+        correct: 1,
+        explanation: `Pese a españolizar su corte, la monarquía salió como gran vencedora frente a ciudades y Cortes, obtuvo la fidelidad de la nobleza y las oligarquías urbanas reforzaron su poder social y económico.`
+      },
+      {
+        q: `¿Qué estableció la Paz de Augsburgo firmada por Carlos V en 1555?`,
+        options: [
+          `La conquista del Milanesado tras la batalla de Pavía`,
+          `La creación de la Liga Santa frente al Imperio Otomano`,
+          `La división del Imperio en dos confesiones (católica y protestante), obligando a los súbditos a profesar la religión de su príncipe`,
+          `La convocatoria del Concilio de Trento para conciliar a hugonotes y anglicanos`
+        ],
+        correct: 2,
+        explanation: `Tras derrotar a la Liga de Esmalcalda en Mühlberg (1547) sin lograr la reconciliación religiosa, la Paz de Augsburgo (1555) dividió el Imperio en dos confesiones según la religión de cada príncipe.`
+      },
+      {
+        q: `¿Qué balance tuvieron los enfrentamientos de Carlos I contra Francia y contra el Imperio Otomano?`,
+        options: [
+          `Venció a Francisco I en Pavía (1525) logrando el Milanesado aunque con ruina financiera; en el Mediterráneo tomó Túnez (1535) pero fracasó en Argel`,
+          `Fracasó en Pavía (1525) pero conquistó Argel y Chipre`,
+          `Firmó la Paz de Vervins con Francisco I en 1529`,
+          `Perdió Viena ante los turcos y cedió Nápoles a Francia`
+        ],
+        correct: 0,
+        explanation: `Las cuatro guerras contra Francisco I (Pavía 1525, saco de Roma 1527, paces de Madrid y Cambray) dieron el Milanesado con ruina financiera; frente a los turcos, frenó su avance en Viena, tomó Túnez (1535) y fracasó en Argel.`
+      },
+      {
+        q: `¿A quién cedió Carlos I los territorios de los Austrias y el derecho a la corona imperial al abdicar en 1556?`,
+        options: [
+          `A su hijo Felipe II`,
+          `A su hermano Fernando`,
+          `A Juan de Austria`,
+          `A su nieto don Carlos`
+        ],
+        correct: 1,
+        explanation: `Al retirarse a Yuste en 1556, Carlos I cedió los territorios austriacos y el derecho imperial a su hermano Fernando, legando a Felipe II los reinos hispánicos, ultramar, Países Bajos y Franco Condado.`
+      },
+      {
+        q: `¿Por qué fue decisivo el año 1561 en el modelo de gobierno de Felipe II?`,
+        options: [
+          `Porque convocó las Cortes de Tomar para unir Portugal`,
+          `Porque fijó su residencia permanente en Madrid, acabando con la corte itinerante`,
+          `Porque fundó el Consejo de Estado y suprimió los fueros de Aragón`,
+          `Porque envió la Gran Armada contra Inglaterra`
+        ],
+        correct: 1,
+        explanation: `Tras regresar en 1559 (luego de San Quintín y Cateau-Cambrésis), Felipe II fijó su corte permanente en Madrid en 1561 y construyó El Escorial, gobernando a distancia mediante Administración y Ejército permanentes.`
+      },
+      {
+        q: `En el sistema polisinodial, ¿qué función desempeñaba el Consejo de Estado frente a los Consejos territoriales y técnicos?`,
+        options: [
+          `Elegía por insaculación a los regidores de los municipios castellanos`,
+          `Representaba la unidad de la monarquía por encima de los demás Consejos, presidido por el rey para política exterior, guerra y paz`,
+          `Se ocupaba exclusivamente de los asuntos de Indias y Portugal`,
+          `Sustituía a los virreyes en los territorios de la Corona de Aragón`
+        ],
+        correct: 1,
+        explanation: `Creado por Carlos I y presidido por el monarca, el Consejo de Estado estaba por encima de los demás Consejos y trataba la política exterior, la guerra, la paz y las grandes cuestiones de Estado.`
+      },
+      {
+        q: `¿Qué enfrentó en el plano institucional el conflicto de Antonio Pérez bajo Felipe II?`,
+        options: [
+          `Las Juntas de Comunidades contra los consejeros flamencos`,
+          `La concepción absolutista de la monarquía contra la defensa de los fueros e instituciones aragonesas (Justicia del reino)`,
+          `Los burgueses y artesanos valencianos contra la nobleza señorial`,
+          `Las Cortes de Tomar contra el Consejo de Flandes`
+        ],
+        correct: 1,
+        explanation: `Antonio Pérez huyó a Aragón acogiéndose al Justicia del reino; cuando Felipe II recurrió a la Inquisición de Zaragoza, el pueblo se amotinó al grito de «contrafuero», provocando la intervención militar y ejecución del Justicia Mayor.`
+      },
+      {
+        q: `¿Cómo se produjo la entronización de Felipe II como rey de Portugal en 1580?`,
+        options: [
+          `Mediante la conquista militar dirigida por el Duque de Alba en Lisboa`,
+          `Por las Cortes de Tomar en unión personal, haciendo valer sus derechos como hijo de Isabel de Portugal tras morir Sebastián de Avís sin descendencia`,
+          `Por cesión directa de su hermano Fernando tras la Paz de Augsburgo`,
+          `Como cláusula de la Paz de Cateau-Cambrésis con Francia`
+        ],
+        correct: 1,
+        explanation: `Las Cortes de Tomar (1580) proclamaron a Felipe II rey de Portugal como nieto de Manuel «el Afortunado» en unión personal, conservando Portugal independencia práctica.`
+      },
+      {
+        q: `¿Qué ocurrió finalmente con los Países Bajos tras el largo conflicto de Flandes (1568–1648)?`,
+        options: [
+          `Todo el territorio quedó unificado bajo el gobierno de Guillermo de Orange en 1571`,
+          `El territorio se dividió: las provincias del norte (Provincias Unidas) lograron la independencia en 1648 y el sur se mantuvo católico y bajo dominio español`,
+          `Flandes pasó a formar parte del Reino de Portugal tras las Cortes de Tomar`,
+          `El Duque de Alba implantó la insaculación aragonesa en todas las provincias`
+        ],
+        correct: 1,
+        explanation: `Iniciado por cuestiones religiosas (calvinismo), fiscales y políticas, el conflicto acabó dividiendo Flandes entre las Provincias Unidas del norte (independientes en 1648) y el sur católico español.`
+      },
+      {
+        q: `¿Qué tres factores explican el enfrentamiento entre Felipe II e Isabel I de Inglaterra que culminó en la Gran Armada (1588)?`,
+        options: [
+          `La disputa por el Milanesado, la piratería berberisca en Argel y el Concilio de Trento`,
+          `Motivos religiosos (catolicismo vs. anglicanismo), políticos (apoyo inglés a los rebeldes flamencos y ejecución de María Estuardo) y económicos (corsarios ingleses en el Caribe)`,
+          `La negativa inglesa a aceptar la Paz de Vervins y la rebelión de las Alpujarras`,
+          `La defensa de los fueros aragoneses y la venta de cargos municipales`
+        ],
+        correct: 1,
+        explanation: `Tras morir María I Tudor, Isabel I chocó con Felipe II por religión (anglicanismo), ayuda militar y financiera a los rebeldes flamencos, ataques de corsarios en las Indias y la ejecución de María Estuardo.`
+      }
+    ];
+
+    // =========================================================================
+    // ESTADO DE LA APLICACIÓN Y PERSISTENCIA (notebookAppApi)
+    // =========================================================================
+
+    let appState = {
+      selectedHeritage: `castilla`,
+      selectedCouncil: `estado`,
+      mapFilter: `all`,
+      selectedMapEventId: `madrid`,
+      seqIndex: 0,
+      quizIndex: 0,
+      quizAnswers: {},
+      checkedModules: {}
+    };
+
+    let seqPlayTimer = null;
+    let mapSvg = null;
+    let mapProjection = null;
+    let mapFeatures = null;
+
+    async function persistState(noteText) {
+      const statusEl = document.getElementById(`save-status-msg`);
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+          if (statusEl && noteText) statusEl.textContent = noteText;
+        } catch (err) {
+          if (statusEl) statusEl.textContent = `No se pudo guardar el progreso en esta sesión.`;
+        }
+      } else if (statusEl && noteText) {
+        statusEl.textContent = noteText;
+      }
+    }
+
+    // =========================================================================
+    // 1. MAPA MENTAL: HERENCIA DE CARLOS I
+    // =========================================================================
+
+    function selectHeritageBranch(branchKey, btnEl) {
+      const data = HERITAGE_BRANCHES[branchKey];
+      if (!data) return;
+      appState.selectedHeritage = branchKey;
+
+      const allBtns = document.querySelectorAll(`.mindmap-nodes .node-btn`);
+      allBtns.forEach(function (b) {
+        b.classList.remove(`is-selected`);
+      });
+      if (btnEl) {
+        btnEl.classList.add(`is-selected`);
+      } else {
+        const target = document.querySelector(`.mindmap-nodes .node-btn[data-branch="${branchKey}"]`);
+        if (target) target.classList.add(`is-selected`);
+      }
+
+      const detailEl = document.getElementById(`heritage-detail`);
+      if (detailEl) {
+        detailEl.innerHTML = `
+          <span class="section-label">${data.kicker}</span>
+          <h3>${data.title}</h3>
+          <p>${data.summary}</p>
+          <p><strong>Proyección histórica:</strong> ${data.impact}</p>
+        `;
+      }
+      persistState(`Rama dinástica guardada.`);
+    }
+
+    // =========================================================================
+    // 2. MAPA MENTAL: SISTEMA POLISINODIAL
+    // =========================================================================
+
+    function selectCouncil(councilKey, btnEl) {
+      const data = POLISINODIAL_NODES[councilKey];
+      if (!data) return;
+      appState.selectedCouncil = councilKey;
+
+      const allItems = document.querySelectorAll(`.council-item`);
+      allItems.forEach(function (item) {
+        item.classList.remove(`is-selected`);
+      });
+      if (btnEl) {
+        btnEl.classList.add(`is-selected`);
+      } else {
+        const target = document.querySelector(`.council-item[data-council="${councilKey}"]`);
+        if (target) target.classList.add(`is-selected`);
+      }
+
+      const detailEl = document.getElementById(`council-detail`);
+      if (detailEl) {
+        detailEl.innerHTML = `
+          <span class="section-label">${data.tag}</span>
+          <h3>${data.title}</h3>
+          <p>${data.body}</p>
+        `;
+      }
+      persistState(`Órgano de gobierno consultado.`);
+    }
+
+    // =========================================================================
+    // 3. INFOGRAFÍA Y MAPA VECTORIAL (D3 + Natural Earth TopoJSON)
+    // =========================================================================
+
+    function renderMapDetail(eventObj) {
+      const panel = document.getElementById(`map-detail-panel`);
+      if (!panel || !eventObj) return;
+      const monarchLabel = eventObj.monarch === `carlos` ? `Carlos I · El César` : `Felipe II · El Rey Prudente`;
+      panel.innerHTML = `
+        <span class="section-label">${monarchLabel} · ${eventObj.year}</span>
+        <h3>${eventObj.name}</h3>
+        <p class="kpi-note" style="margin-bottom: var(--space-sm);"><strong>${eventObj.role}</strong></p>
+        <p>${eventObj.detail}</p>
+        <p class="status-note" style="margin-top: var(--space-md);">Haz clic en cualquier otro punto del mapa para comparar frentes.</p>
+      `;
+    }
+
+    function drawMapMarkers() {
+      if (!mapSvg || !mapProjection) return;
+      const gPins = mapSvg.select(`g.pins-layer`);
+      gPins.selectAll(`*`).remove();
+
+      const visibleEvents = MAP_EVENTS.filter(function (ev) {
+        return appState.mapFilter === `all` || ev.monarch === appState.mapFilter;
+      });
+
+      const hasSelected = visibleEvents.some(function (ev) {
+        return ev.id === appState.selectedMapEventId;
+      });
+      if (!hasSelected && visibleEvents.length > 0) {
+        appState.selectedMapEventId = visibleEvents[0].id;
+      }
+
+      visibleEvents.forEach(function (ev) {
+        const projected = mapProjection(ev.coords);
+        if (!projected) return;
+        const isSelected = ev.id === appState.selectedMapEventId;
+        const pinClass = ev.monarch === `carlos` ? `map-pin map-pin-carlos` : `map-pin map-pin-felipe`;
+
+        const g = gPins.append(`g`)
+          .attr(`transform`, `translate(${projected[0]}, ${projected[1]})`)
+          .attr(`tabindex`, `0`)
+          .attr(`role`, `button`)
+          .attr(`aria-label`, `${ev.name} (${ev.year})`)
+          .style(`cursor`, `pointer`)
+          .on(`click`, function () {
+            appState.selectedMapEventId = ev.id;
+            drawMapMarkers();
+            renderMapDetail(ev);
+            persistState(`Escenario geopolítico seleccionado.`);
+          })
+          .on(`keydown`, function (e) {
+            if (e.key === `Enter` || e.key === ` `) {
+              e.preventDefault();
+              appState.selectedMapEventId = ev.id;
+              drawMapMarkers();
+              renderMapDetail(ev);
+            }
+          });
+
+        g.append(`circle`)
+          .attr(`r`, isSelected ? 8.5 : 6)
+          .attr(`class`, isSelected ? `${pinClass} map-pin-selected` : pinClass);
+
+        if (isSelected || appState.mapFilter !== `all`) {
+          g.append(`text`)
+            .attr(`x`, 10)
+            .attr(`y`, 4)
+            .attr(`class`, `map-label`)
+            .text(ev.name.split(` · `)[0].split(` (`)[0]);
+        }
+      });
+
+      const activeObj = visibleEvents.find(function (ev) {
+        return ev.id === appState.selectedMapEventId;
+      }) || visibleEvents[0];
+      if (activeObj) renderMapDetail(activeObj);
+    }
+
+    function filterMapEvents(filterKey, btnEl) {
+      appState.mapFilter = filterKey;
+      const btns = document.querySelectorAll(`[data-map-filter]`);
+      btns.forEach(function (b) {
+        b.classList.remove(`is-active`);
+      });
+      if (btnEl) {
+        btnEl.classList.add(`is-active`);
+      } else {
+        const target = document.querySelector(`[data-map-filter="${filterKey}"]`);
+        if (target) target.classList.add(`is-active`);
+      }
+      drawMapMarkers();
+      persistState(`Filtro del mapa actualizado.`);
+    }
+
+    function initVectorMap() {
+      const container = document.getElementById(`map-canvas`);
+      if (!container) return;
+
+      const width = container.clientWidth || 680;
+      const height = container.clientHeight || 460;
+
+      d3.select(container).selectAll(`*`).remove();
+      mapSvg = d3.select(container)
+        .append(`svg`)
+        .attr(`viewBox`, `0 0 ${width} ${height}`)
+        .attr(`width`, `100%`)
+        .attr(`height`, `100%`)
+        .style(`display`, `block`);
+
+      mapProjection = d3.geoMercator()
+        .center([6, 44.5])
+        .scale(width * 1.15)
+        .translate([width / 2, height / 2]);
+
+      const path = d3.geoPath(mapProjection);
+      const gLand = mapSvg.append(`g`).attr(`class`, `land-layer`);
+      mapSvg.append(`g`).attr(`class`, `pins-layer`);
+
+      fetch(`https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json`)
+        .then(function (r) { return r.json(); })
+        .then(function (topo) {
+          mapFeatures = topojson.feature(topo, topo.objects.countries);
+          gLand.selectAll(`path`)
+            .data(mapFeatures.features)
+            .join(`path`)
+            .attr(`d`, path)
+            .attr(`class`, `map-land`);
+          drawMapMarkers();
+        })
+        .catch(function () {
+          gLand.append(`text`)
+            .attr(`x`, 24)
+            .attr(`y`, 40)
+            .attr(`class`, `map-label`)
+            .text(`Mapa vectorial disponible al cargar geometría Natural Earth; consulta la lista de hitos.`);
+          drawMapMarkers();
+        });
+    }
+
+    // =========================================================================
+    // 4. SECUENCIA CRONOLÓGICA GUIADA (ENFOQUE VÍDEO)
+    // =========================================================================
+
+    function renderSequence() {
+      const pipsEl = document.getElementById(`sequence-pips`);
+      const stageEl = document.getElementById(`sequence-stage`);
+      const counterEl = document.getElementById(`seq-counter`);
+      const prevBtn = document.getElementById(`seq-prev-btn`);
+      const nextBtn = document.getElementById(`seq-next-btn`);
+
+      if (!pipsEl || !stageEl) return;
+
+      pipsEl.innerHTML = SEQUENCE_STEPS.map(function (s, idx) {
+        const activeClass = idx === appState.seqIndex ? `seq-step-pip is-active` : `seq-step-pip`;
+        return `<button type="button" class="${activeClass}" role="tab" aria-selected="${idx === appState.seqIndex}" onclick="jumpSequence(${idx})">${s.year}</button>`;
+      }).join(``);
+
+      const step = SEQUENCE_STEPS[appState.seqIndex] || SEQUENCE_STEPS[0];
+      stageEl.innerHTML = `
+        <div>
+          <div class="sequence-year">${step.year}</div>
+          <span class="tag">${step.tag}</span>
+          <p class="kpi-note" style="margin-top: var(--space-xs);"><strong>${step.monarch}</strong></p>
+        </div>
+        <div>
+          <h3>${step.title}</h3>
+          <p>${step.body}</p>
+        </div>
+      `;
+
+      if (counterEl) {
+        counterEl.textContent = `Capítulo ${appState.seqIndex + 1} de ${SEQUENCE_STEPS.length}`;
+      }
+      if (prevBtn) prevBtn.disabled = appState.seqIndex === 0;
+      if (nextBtn) nextBtn.disabled = appState.seqIndex === SEQUENCE_STEPS.length - 1;
+    }
+
+    function jumpSequence(idx) {
+      if (idx < 0 || idx >= SEQUENCE_STEPS.length) return;
+      appState.seqIndex = idx;
+      renderSequence();
+      persistState(`Secuencia cronológica actualizada.`);
+    }
+
+    function stepSequence(delta) {
+      const next = appState.seqIndex + delta;
+      if (next < 0 || next >= SEQUENCE_STEPS.length) return;
+      appState.seqIndex = next;
+      renderSequence();
+      persistState(`Capítulo cronológico guardado.`);
+    }
+
+    function stopSequencePlay() {
+      if (seqPlayTimer) {
+        clearInterval(seqPlayTimer);
+        seqPlayTimer = null;
+      }
+      const playBtn = document.getElementById(`seq-play-btn`);
+      if (playBtn) playBtn.textContent = `Reproducir secuencia`;
+    }
+
+    function toggleSequencePlay() {
+      const playBtn = document.getElementById(`seq-play-btn`);
+      if (seqPlayTimer) {
+        stopSequencePlay();
+        return;
+      }
+      if (appState.seqIndex >= SEQUENCE_STEPS.length - 1) {
+        appState.seqIndex = 0;
+        renderSequence();
+      }
+      if (playBtn) playBtn.textContent = `Pausar secuencia`;
+      seqPlayTimer = setInterval(function () {
+        if (appState.seqIndex < SEQUENCE_STEPS.length - 1) {
+          appState.seqIndex += 1;
+          renderSequence();
+        } else {
+          stopSequencePlay();
+        }
+      }, 4500);
+    }
+
+    // =========================================================================
+    // 5. CUESTIONARIO INTERACTIVO Y LISTA DE ESTUDIO
+    // =========================================================================
+
+    function computeQuizScore() {
+      let score = 0;
+      Object.keys(appState.quizAnswers).forEach(function (k) {
+        const idx = Number(k);
+        const q = QUIZ_QUESTIONS[idx];
+        if (q && appState.quizAnswers[k] === q.correct) {
+          score += 1;
+        }
+      });
+      return score;
+    }
+
+    function renderQuiz() {
+      const q = QUIZ_QUESTIONS[appState.quizIndex];
+      const progressEl = document.getElementById(`quiz-progress-label`);
+      const titleEl = document.getElementById(`quiz-question-title`);
+      const scoreEl = document.getElementById(`quiz-score-badge`);
+      const optionsEl = document.getElementById(`quiz-options-container`);
+      const feedbackEl = document.getElementById(`quiz-feedback-box`);
+      const prevBtn = document.getElementById(`quiz-prev-btn`);
+      const nextBtn = document.getElementById(`quiz-next-btn`);
+
+      if (!q || !optionsEl) return;
+
+      const userChoice = appState.quizAnswers[String(appState.quizIndex)];
+      const answered = userChoice !== undefined;
+      const letters = [`A`, `B`, `C`, `D`];
+
+      if (progressEl) {
+        progressEl.textContent = `Pregunta ${appState.quizIndex + 1} de ${QUIZ_QUESTIONS.length}`;
+      }
+      if (titleEl) {
+        titleEl.textContent = q.q;
+      }
+      if (scoreEl) {
+        scoreEl.textContent = `Aciertos: ${computeQuizScore()} / ${QUIZ_QUESTIONS.length}`;
+      }
+
+      optionsEl.innerHTML = q.options.map(function (optText, optIdx) {
+        let cls = `quiz-option`;
+        if (answered) {
+          if (optIdx === q.correct) cls += ` is-correct`;
+          else if (optIdx === userChoice) cls += ` is-wrong`;
+        }
+        return `
+          <button type="button" class="${cls}" ${answered ? `disabled` : ``} onclick="answerQuiz(${optIdx})">
+            <span class="label-voice" style="color: var(--primary);">${letters[optIdx]}.</span>
+            <span>${optText}</span>
+          </button>
+        `;
+      }).join(``);
+
+      if (feedbackEl) {
+        if (answered) {
+          const isOk = userChoice === q.correct;
+          feedbackEl.hidden = false;
+          feedbackEl.className = isOk ? `quiz-feedback is-ok` : `quiz-feedback`;
+          feedbackEl.innerHTML = `<strong>${isOk ? `Respuesta correcta.` : `Respuesta incorrecta.`}</strong> ${q.explanation}`;
+        } else {
+          feedbackEl.hidden = true;
+          feedbackEl.innerHTML = ``;
+        }
+      }
+
+      if (prevBtn) prevBtn.disabled = appState.quizIndex === 0;
+      if (nextBtn) nextBtn.disabled = appState.quizIndex === QUIZ_QUESTIONS.length - 1;
+    }
+
+    function answerQuiz(optionIdx) {
+      const key = String(appState.quizIndex);
+      if (appState.quizAnswers[key] !== undefined) return;
+      appState.quizAnswers[key] = optionIdx;
+      renderQuiz();
+      persistState(`Respuesta registrada (${computeQuizScore()} aciertos).`);
+    }
+
+    function moveQuiz(delta) {
+      const next = appState.quizIndex + delta;
+      if (next < 0 || next >= QUIZ_QUESTIONS.length) return;
+      appState.quizIndex = next;
+      const resetBtn = document.getElementById(`quiz-reset-btn`);
+      if (resetBtn) {
+        resetBtn.dataset.armed = `false`;
+        resetBtn.textContent = `Reiniciar cuestionario`;
+      }
+      renderQuiz();
+      persistState(`Navegación de cuestionario guardada.`);
+    }
+
+    function resetQuiz(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Pulsa otra vez para reiniciar`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Reiniciar cuestionario`;
+      appState.quizAnswers = {};
+      appState.quizIndex = 0;
+      renderQuiz();
+      persistState(`Cuestionario reiniciado.`);
+    }
+
+    function renderChecklist() {
+      const boxes = document.querySelectorAll(`#study-checklist input[type="checkbox"]`);
+      boxes.forEach(function (box) {
+        const key = box.getAttribute(`data-check`);
+        box.checked = Boolean(appState.checkedModules[key]);
+      });
+    }
+
+    function toggleStudyCheck(key, isChecked) {
+      appState.checkedModules[key] = Boolean(isChecked);
+      persistState(`Progreso de estudio guardado.`);
+    }
+
+    // =========================================================================
+    // INICIALIZACIÓN
+    // =========================================================================
+
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = {
+              selectedHeritage: saved.selectedHeritage || `castilla`,
+              selectedCouncil: saved.selectedCouncil || `estado`,
+              mapFilter: saved.mapFilter || `all`,
+              selectedMapEventId: saved.selectedMapEventId || `madrid`,
+              seqIndex: typeof saved.seqIndex === `number` ? saved.seqIndex : 0,
+              quizIndex: typeof saved.quizIndex === `number` ? saved.quizIndex : 0,
+              quizAnswers: saved.quizAnswers && typeof saved.quizAnswers === `object` ? saved.quizAnswers : {},
+              checkedModules: saved.checkedModules && typeof saved.checkedModules === `object` ? saved.checkedModules : {}
+            };
+          }
+        } catch (err) {
+          // Continuar con estado inicial por defecto
+        }
+      }
+
+      selectHeritageBranch(appState.selectedHeritage, null);
+      selectCouncil(appState.selectedCouncil, null);
+      filterMapEvents(appState.mapFilter, null);
+      initVectorMap();
+      renderSequence();
+      renderQuiz();
+      renderChecklist();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    window.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
